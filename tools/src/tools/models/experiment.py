@@ -7,12 +7,16 @@ from jinja2 import Template
 from tools.models.config import config
 
 
+# LSS: Large Search Space (more parameter options enabled)
 class Scenario(StrEnum):
     EQUILIBRIUM = "equilibrium"
     EXPLODING_LIQUID = "exploding-liquid"
     HEATING_SPHERE = "heating-sphere"
     PARTICLE_MIXING = "particle-mixing"
     FALLING_DROP = "falling-drop"
+    EQUILIBRIUM_LSS = "equilibrium-lss"
+    EXPLODING_LIQUID_LSS = "exploding-liquid-lss"
+    HEATING_SPHERE_LSS = "heating-sphere-lss"
 
 
 @dataclass
@@ -65,10 +69,13 @@ simulation_steps_per_phase = 2500
 # From full-search run
 search_space_per_scenario = {
     Scenario.EQUILIBRIUM: 210,
-    Scenario.EXPLODING_LIQUID: 159,
-    Scenario.HEATING_SPHERE: 111,
-    Scenario.PARTICLE_MIXING: 250,  # TODO: enter real number after run
+    Scenario.EXPLODING_LIQUID: 99,
+    Scenario.HEATING_SPHERE: 63,
+    Scenario.PARTICLE_MIXING: 188,
     Scenario.FALLING_DROP: 67,
+    Scenario.EQUILIBRIUM_LSS: 2279,
+    Scenario.EXPLODING_LIQUID_LSS: 1214,
+    Scenario.HEATING_SPHERE_LSS: 828,
 }
 
 # Only non-tuning iterations count
