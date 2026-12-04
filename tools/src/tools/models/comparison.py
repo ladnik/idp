@@ -89,6 +89,18 @@ SCREF_HEATING_SPHERE = ScenarioReference(
     config.measurements_dir / "heating-sphere-cluster",
 )
 
+SCREF_PARTICLE_MIXING = ScenarioReference(
+    "particle-mixing",
+    "Particle Mixing",
+    config.measurements_dir / "particle-mixing-cluster",
+)
+
+SCREF_FALLING_DROP = ScenarioReference(
+    "falling-drop",
+    "Falling Drop",
+    config.measurements_dir / "falling-drop-cluster",
+)
+
 ALL_SCENARIOS = [SCREF_EQUILIBRIUM, SCREF_EXPLODING_LIQUID, SCREF_HEATING_SPHERE]
 
 # ---------------------------------- STRATEGIES ----------------------------------

@@ -11,6 +11,8 @@ class Scenario(StrEnum):
     EQUILIBRIUM = "equilibrium"
     EXPLODING_LIQUID = "exploding-liquid"
     HEATING_SPHERE = "heating-sphere"
+    PARTICLE_MIXING = "particle-mixing"
+    FALLING_DROP = "falling-drop"
 
 
 @dataclass
@@ -65,6 +67,8 @@ search_space_per_scenario = {
     Scenario.EQUILIBRIUM: 210,
     Scenario.EXPLODING_LIQUID: 159,
     Scenario.HEATING_SPHERE: 111,
+    Scenario.PARTICLE_MIXING: 250,  # TODO: enter real number after run
+    Scenario.FALLING_DROP: 67,
 }
 
 # Only non-tuning iterations count
