@@ -57,23 +57,30 @@ def main():
         print(f"Working on comparison '{comparison.label}':")
 
         if args.replay:
-            errors = replay_all(
+            (errors, ran_replays) = replay_all(
                 comparison.replay_jobs(settings),
                 args.num_threads,
                 args.force_replay,
                 args.dry_run,
             )
-            print(f"Wrote replay data to '{config.analysis_dir}/replays/'.")
+            if ran_replays:
+                print(f"Wrote replay data to '{config.analysis_dir}/replays/'.")
             if errors:
+                print("Error(s) occurred during replay:")
                 sys.exit("\n".join(errors))
 
         if args.plot and not args.dry_run:
             scenarios = comparison.load()
             comparison.output.mkdir(parents=True, exist_ok=True)
+
+            print(f"{len(comparison.plots)} plots to draw.")
+
             for idx, (name, plot) in enumerate(comparison.plots.items()):
                 print(f"({idx}/{len(comparison.plots.items())}) Plotting '{name}'...")
                 plot(scenarios, comparison.output / f"{name}.png")
-            print(f"Wrote plots to '{comparison.output}'.")
+
+            if len(comparison.plots) > 0:
+                print(f"Wrote plots to '{comparison.output}'.")
 
 
 if __name__ == "__main__":

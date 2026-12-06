@@ -124,7 +124,7 @@ def run_replay(replay_job: ReplayJob) -> str | None:
 
 def replay_all(
     replay_jobs: list[ReplayJob], num_threads: int, force_rerun: bool, dry_run: bool
-) -> list[str]:
+) -> tuple[list[str], bool]:
     """Runs all jobs that have not yet written results or are outdated. Returns list of error messages. Dry run prints commands that will be run."""
 
     jobs_todo = [
@@ -133,10 +133,13 @@ def replay_all(
 
     print(f"{len(jobs_todo)}/{len(replay_jobs)} replays to run.")
 
+    if len(jobs_todo) == 0:
+        return ([""], False)
+
     if dry_run:
         print("\n".join(" ".join(job.cmd) for job in jobs_todo))
-        return []
+        return ([""], False)
 
     # run jobs in parallel as there may be a large number of them
     with ThreadPoolExecutor(num_threads) as thread_pool:
-        return [msg for msg in thread_pool.map(run_replay, jobs_todo) if msg]
+        return ([msg for msg in thread_pool.map(run_replay, jobs_todo) if msg], True)

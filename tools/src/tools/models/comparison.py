@@ -101,7 +101,22 @@ SCREF_FALLING_DROP = ScenarioReference(
     config.measurements_dir / "falling-drop-cluster",
 )
 
-ALL_SCENARIOS = [SCREF_EQUILIBRIUM, SCREF_EXPLODING_LIQUID, SCREF_HEATING_SPHERE]
+SCREF_EQUILIBRIUM_LSS = ScenarioReference(
+    "equilibrium-lss",
+    "Equilibrium (LSS)",
+    config.measurements_dir / "equilibrium-lss-cluster",
+)
+
+ALL_SCENARIOS = [
+    SCREF_EQUILIBRIUM,
+    SCREF_EXPLODING_LIQUID,
+    SCREF_HEATING_SPHERE,
+    SCREF_EQUILIBRIUM_LSS,
+]
+
+BASE_SCENARIOS = [SCREF_EQUILIBRIUM, SCREF_EXPLODING_LIQUID, SCREF_HEATING_SPHERE]
+
+LSS_SCENARIOS = [SCREF_EQUILIBRIUM_LSS]
 
 # ---------------------------------- STRATEGIES ----------------------------------
 ALL_STRATEGIES = [VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP, VAR_RS, VAR_FS, VAR_PT_DEFAULT]
