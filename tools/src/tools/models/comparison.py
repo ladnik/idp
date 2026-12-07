@@ -101,22 +101,30 @@ SCREF_FALLING_DROP = ScenarioReference(
     config.measurements_dir / "falling-drop-cluster",
 )
 
+
 SCREF_EQUILIBRIUM_LSS = ScenarioReference(
     "equilibrium-lss",
     "Equilibrium (LSS)",
     config.measurements_dir / "equilibrium-lss-cluster",
 )
 
-ALL_SCENARIOS = [
+SCREF_HEATING_SPHERE_LSS = ScenarioReference(
+    "heating-sphere-lss",
+    "Heating Sphere (LSS)",
+    config.measurements_dir / "heating-sphere-lss-cluster",
+)
+
+
+BASE_SCENARIOS = [
     SCREF_EQUILIBRIUM,
     SCREF_EXPLODING_LIQUID,
     SCREF_HEATING_SPHERE,
-    SCREF_EQUILIBRIUM_LSS,
+    SCREF_PARTICLE_MIXING,
 ]
 
-BASE_SCENARIOS = [SCREF_EQUILIBRIUM, SCREF_EXPLODING_LIQUID, SCREF_HEATING_SPHERE]
+LSS_SCENARIOS = [SCREF_EQUILIBRIUM_LSS, SCREF_HEATING_SPHERE_LSS]
 
-LSS_SCENARIOS = [SCREF_EQUILIBRIUM_LSS]
+ALL_SCENARIOS = BASE_SCENARIOS + LSS_SCENARIOS
 
 # ---------------------------------- STRATEGIES ----------------------------------
 ALL_STRATEGIES = [VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP, VAR_RS, VAR_FS, VAR_PT_DEFAULT]
@@ -182,31 +190,31 @@ def construct_plots_dict(variants: list[Variant]) -> dict[str, PlotFn]:
 ALL_COMPARISONS = {
     "all-strategy-comparison": Comparison(
         "all-strategy-comparison",
-        ALL_SCENARIOS,
+        BASE_SCENARIOS,
         ALL_STRATEGIES_RBT_PAIRS,
         construct_plots_dict(ALL_STRATEGIES_RBT_PAIRS),
     ),
     "sa-fs-comparison": Comparison(
         "sa-fs-comparison",
-        ALL_SCENARIOS,
+        BASE_SCENARIOS,
         [VAR_SA_DEFAULT, VAR_FS],
         construct_plots_dict([VAR_SA_DEFAULT, VAR_FS]),
     ),
     "sa-rs-comparison": Comparison(
         "sa-rs-comparison",
-        ALL_SCENARIOS,
+        BASE_SCENARIOS,
         [VAR_SA_DEFAULT, VAR_RS],
         construct_plots_dict([VAR_SA_DEFAULT, VAR_RS]),
     ),
     "sa-pt-comparison": Comparison(
         "sa-pt-comparison",
-        ALL_SCENARIOS,
+        BASE_SCENARIOS,
         [VAR_SA_DEFAULT, VAR_PT_DEFAULT],
         construct_plots_dict([VAR_SA_DEFAULT, VAR_PT_DEFAULT]),
     ),
     "sa-pt-rbt-comparison": Comparison(
         "sa-pt-rbt-comparison",
-        ALL_SCENARIOS,
+        BASE_SCENARIOS,
         [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_PT_DEFAULT, VAR_PT_DEFAULT_RBT],
         construct_plots_dict(
             [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_PT_DEFAULT, VAR_PT_DEFAULT_RBT]
@@ -214,7 +222,21 @@ ALL_COMPARISONS = {
     ),
     "sa-param-comparison": Comparison(
         "sa-param-comparison",
-        ALL_SCENARIOS,
+        BASE_SCENARIOS,
+        [VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP],
+        construct_plots_dict([VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP]),
+    ),
+    "sa-pt-rbt-lss-comparison": Comparison(
+        "sa-pt-rbt-lss-comparison",
+        LSS_SCENARIOS,
+        [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_PT_DEFAULT, VAR_PT_DEFAULT_RBT],
+        construct_plots_dict(
+            [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_PT_DEFAULT, VAR_PT_DEFAULT_RBT]
+        ),
+    ),
+    "sa-param-lss-comparison": Comparison(
+        "sa-param-lss-comparison",
+        LSS_SCENARIOS,
         [VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP],
         construct_plots_dict([VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP]),
     ),
