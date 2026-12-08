@@ -11,6 +11,8 @@ from tools.models.variant import (
     VAR_FS_RBT,
     VAR_PT_DEFAULT,
     VAR_PT_DEFAULT_RBT,
+    VAR_PT_TUNED,
+    VAR_PT_TUNED_RBT,
     VAR_RS,
     VAR_RS_RBT,
     VAR_SA_DEFAULT,
@@ -139,13 +141,22 @@ LSS_SCENARIOS = [
 ALL_SCENARIOS = BASE_SCENARIOS + LSS_SCENARIOS
 
 # ---------------------------------- STRATEGIES ----------------------------------
-ALL_STRATEGIES = [VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP, VAR_RS, VAR_FS, VAR_PT_DEFAULT]
+ALL_STRATEGIES = [
+    VAR_SA_DEFAULT,
+    VAR_SA_HIGH_INITTEMP,
+    VAR_RS,
+    VAR_FS,
+    VAR_PT_DEFAULT,
+    VAR_PT_TUNED,
+]
+
 ALL_STRATEGIES_RBT = [
     VAR_SA_DEFAULT_RBT,
     VAR_SA_HIGH_INITTEMP_RBT,
     VAR_RS_RBT,
     VAR_FS_RBT,
     VAR_PT_DEFAULT_RBT,
+    VAR_PT_TUNED_RBT,
 ]
 
 # ALL_STRATEGIES + ALL_STRATEGIES_RBT but nicely paired so that after var, always var+rbt comes next
@@ -171,7 +182,7 @@ p_cost_vs_dyn_oracle = partial(
 )
 p_cost_vs_stat_oracle = partial(
     column_vs_budget,
-    column="costVsDynOracle",
+    column="costVsStatOracle",
     ylabel="Total Cost / Static Oracle",
     references={"Static Oracle": 1.0},
 )
@@ -228,15 +239,29 @@ ALL_COMPARISONS = {
     "sa-pt-comparison": Comparison(
         "sa-pt-comparison",
         BASE_SCENARIOS,
-        [VAR_SA_DEFAULT, VAR_PT_DEFAULT],
-        construct_plots_dict([VAR_SA_DEFAULT, VAR_PT_DEFAULT]),
+        [VAR_SA_DEFAULT, VAR_PT_DEFAULT, VAR_PT_TUNED],
+        construct_plots_dict([VAR_SA_DEFAULT, VAR_PT_DEFAULT, VAR_PT_TUNED]),
     ),
     "sa-pt-rbt-comparison": Comparison(
         "sa-pt-rbt-comparison",
         BASE_SCENARIOS,
-        [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_PT_DEFAULT, VAR_PT_DEFAULT_RBT],
+        [
+            VAR_SA_DEFAULT,
+            VAR_SA_DEFAULT_RBT,
+            VAR_PT_DEFAULT,
+            VAR_PT_DEFAULT_RBT,
+            VAR_PT_TUNED,
+            VAR_PT_TUNED_RBT,
+        ],
         construct_plots_dict(
-            [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_PT_DEFAULT, VAR_PT_DEFAULT_RBT]
+            [
+                VAR_SA_DEFAULT,
+                VAR_SA_DEFAULT_RBT,
+                VAR_PT_DEFAULT,
+                VAR_PT_DEFAULT_RBT,
+                VAR_PT_TUNED,
+                VAR_PT_TUNED_RBT,
+            ]
         ),
     ),
     "sa-param-comparison": Comparison(
@@ -251,12 +276,32 @@ ALL_COMPARISONS = {
         [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_RS, VAR_RS_RBT],
         construct_plots_dict([VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_RS, VAR_RS_RBT]),
     ),
+    "sa-pt-lss-comparison": Comparison(
+        "sa-pt-lss-comparison",
+        LSS_SCENARIOS,
+        [VAR_SA_DEFAULT, VAR_PT_DEFAULT, VAR_PT_TUNED],
+        construct_plots_dict([VAR_SA_DEFAULT, VAR_PT_DEFAULT, VAR_PT_TUNED]),
+    ),
     "sa-pt-rbt-lss-comparison": Comparison(
         "sa-pt-rbt-lss-comparison",
         LSS_SCENARIOS,
-        [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_PT_DEFAULT, VAR_PT_DEFAULT_RBT],
+        [
+            VAR_SA_DEFAULT,
+            VAR_SA_DEFAULT_RBT,
+            VAR_PT_DEFAULT,
+            VAR_PT_DEFAULT_RBT,
+            VAR_PT_TUNED,
+            VAR_PT_TUNED_RBT,
+        ],
         construct_plots_dict(
-            [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_PT_DEFAULT, VAR_PT_DEFAULT_RBT]
+            [
+                VAR_SA_DEFAULT,
+                VAR_SA_DEFAULT_RBT,
+                VAR_PT_DEFAULT,
+                VAR_PT_DEFAULT_RBT,
+                VAR_PT_TUNED,
+                VAR_PT_TUNED_RBT,
+            ]
         ),
     ),
     "sa-param-lss-comparison": Comparison(

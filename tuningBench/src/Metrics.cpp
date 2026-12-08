@@ -60,7 +60,7 @@ PhaseMetrics computeMetrics(const PhaseResult &result, const TuningPhaseTable &p
 
 long dynamicOracleCost(const ScenarioData &scenario, const ReplayOptions &options) {
   long cost = 0;
-  for (const auto phase : scenario.phases) {
+  for (const auto &phase : scenario.phases) {
     cost += options.tuningInterval * phase.bestValue;
   }
   return cost;
@@ -73,7 +73,7 @@ std::pair<Configuration, long> staticOracleCost(const ScenarioData &scenario, co
   for (const auto config : scenario.searchSpace) {
     long cost = 0;
     bool usableConfig = true;
-    for (const auto phase : scenario.phases) {
+    for (const auto &phase : scenario.phases) {
       auto valueInPhase = phase.valueOf(config);
       if (!valueInPhase.has_value()) {
         usableConfig = false;

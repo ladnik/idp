@@ -13,6 +13,8 @@ from tools.models.variant import (
     VAR_FS_RBT,
     VAR_PT_DEFAULT,
     VAR_PT_DEFAULT_RBT,
+    VAR_PT_TUNED,
+    VAR_PT_TUNED_RBT,
     VAR_RS,
     VAR_RS_RBT,
     VAR_SA_DEFAULT,
@@ -72,6 +74,8 @@ SERIES_STYLES = {
     VAR_FS_RBT: DataSeriesStyle("indigo", line_style="--", hatching="/"),
     VAR_PT_DEFAULT: DataSeriesStyle("limegreen"),
     VAR_PT_DEFAULT_RBT: DataSeriesStyle("limegreen", line_style="--", hatching="/"),
+    VAR_PT_TUNED: DataSeriesStyle("forestgreen"),
+    VAR_PT_TUNED_RBT: DataSeriesStyle("forestgreen", line_style="--", hatching="/"),
 }
 
 REFERENCE_STYLES = {

@@ -50,7 +50,7 @@ def main():
     settings = ReplaySettings(noise_mode=NoiseMode.REDUCED)
 
     comparisons_to_run = ALL_COMPARISONS
-    # comparisons_to_run = ["search-space-histogram"]
+    # comparisons_to_run = ["sa-pt-lss-comparison"]
 
     for comparison_label in comparisons_to_run:
         comparison = ALL_COMPARISONS[comparison_label]

@@ -140,7 +140,7 @@ def pt_variant_constructor(
 VAR_SA_DEFAULT = sa_variant_constructor("Simulated-Annealing")
 VAR_SA_DEFAULT_RBT = with_rbt_strategy(VAR_SA_DEFAULT)
 VAR_SA_HIGH_INITTEMP = sa_variant_constructor(
-    "Simulated-Annealing-High-Inittemp", t_init=1.0
+    "Simulated-Annealing (T0=1.0)", t_init=1.0
 )
 VAR_SA_HIGH_INITTEMP_RBT = with_rbt_strategy(VAR_SA_HIGH_INITTEMP)
 
@@ -153,3 +153,10 @@ VAR_RS_RBT = with_rbt_strategy(VAR_RS)
 
 VAR_PT_DEFAULT = pt_variant_constructor("Predictive-Tuning")
 VAR_PT_DEFAULT_RBT = with_rbt_strategy(VAR_PT_DEFAULT)
+VAR_PT_TUNED = pt_variant_constructor(
+    "Predictive-Tuning (tuned)",
+    max_phases_wo_test=10,
+    relative_opt_range=1.5,
+    extrapolation="last-result",
+)
+VAR_PT_TUNED_RBT = with_rbt_strategy(VAR_PT_TUNED)
