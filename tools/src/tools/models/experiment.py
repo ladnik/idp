@@ -17,6 +17,9 @@ class Scenario(StrEnum):
     EQUILIBRIUM_LSS = "equilibrium-lss"
     EXPLODING_LIQUID_LSS = "exploding-liquid-lss"
     HEATING_SPHERE_LSS = "heating-sphere-lss"
+    DROPLETS_IN_GAS_LSS = "droplets-in-gas-lss"
+    QUENCH_CONDENSATION_LSS = "quench-condensation-lss"
+    DENSE_LIQUID_LSS = "dense-liquid-lss"
 
 
 @dataclass
@@ -76,6 +79,9 @@ search_space_per_scenario = {
     Scenario.EQUILIBRIUM_LSS: 2279,
     Scenario.EXPLODING_LIQUID_LSS: 1214,
     Scenario.HEATING_SPHERE_LSS: 828,
+    Scenario.DROPLETS_IN_GAS_LSS: 2279,
+    Scenario.QUENCH_CONDENSATION_LSS: 2279,
+    Scenario.DENSE_LIQUID_LSS: 2279,
 }
 
 # Only non-tuning iterations count

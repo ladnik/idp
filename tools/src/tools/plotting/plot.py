@@ -190,3 +190,35 @@ def selection_ratio_heatmap(
         suptitle=scenario.scenario_reference.scenario_title,
         colorbar_label="Median Selection Ratio",
     )
+
+
+def runtime_histogram(
+    scenarios: list[Scenario],
+    outfile: Path,
+    num_bins: int = 40,
+) -> None:
+    """Plots a histogram of configuration runtimes, relative to the optimum of their respective tuning phase."""
+
+    def draw(ax, scenario: Scenario) -> None:
+        runtimes = scenario.scenario_reference.relative_runtimes
+
+        # create linear bin boundaries
+        bins = np.linspace(1.0, runtimes["relativeValue"].max(), num_bins + 1)
+
+        ax.hist(
+            runtimes["relativeValue"],
+            bins=bins,
+            color="gray",
+        )
+
+    layout(
+        scenarios,
+        draw,
+        outfile,
+        title=lambda scenario: scenario.scenario_reference.scenario_title,
+        xlabel="Runtime Relative to Optimum",
+        ylabel="Configurations per Tuning Phase",
+        sharex=False,
+        sharey=False,
+        legend_columns=4,
+    )

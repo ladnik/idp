@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
@@ -47,6 +48,26 @@ def aggregate_phases(
     return unique.reset_index()
 
 
+def compute_relative_runtimes(tuning_log: Path) -> pd.DataFrame:
+    """Compute value of each configuration relative to the optimum of that phase and the container used."""
+    rows = []
+    curr_phase = -1
+
+    for line in tuning_log.read_text().splitlines():
+        if line.startswith("reset"):
+            curr_phase += 1
+        elif line.startswith("evidence"):
+            value = int(line.split()[1])
+            match = re.search(r"Container: (\w+)", line)
+            container = match.group(1) if match else ""
+            rows.append((curr_phase, value, container))
+
+    runtimes = pd.DataFrame(rows, columns=["phaseIndex", "value", "container"])
+    optimal_values = runtimes.groupby("phaseIndex")["value"].transform("min")
+    runtimes["relativeValue"] = runtimes["value"] / optimal_values
+    return runtimes
+
+
 @dataclass(frozen=True)
 class ScenarioReference:
     """Represents a reference to a scenario."""
@@ -63,6 +84,10 @@ class ScenarioReference:
     def replay_input(self) -> ReplayInput:
         # cached_property annotation makes this property be computed only once, then cached
         return ReplayInput.from_measurements(self.measurements_dir)
+
+    @cached_property
+    def relative_runtimes(self) -> pd.DataFrame:
+        return compute_relative_runtimes(self.replay_input.tuning_log)
 
 
 @dataclass(frozen=True)

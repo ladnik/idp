@@ -50,7 +50,7 @@ def main():
     settings = ReplaySettings(noise_mode=NoiseMode.REDUCED)
 
     comparisons_to_run = ALL_COMPARISONS
-    # comparisons_to_run = []
+    # comparisons_to_run = ["search-space-histogram"]
 
     for comparison_label in comparisons_to_run:
         comparison = ALL_COMPARISONS[comparison_label]
@@ -65,7 +65,7 @@ def main():
             )
             if ran_replays:
                 print(f"Wrote replay data to '{config.analysis_dir}/replays/'.")
-            if errors:
+            if len(errors) > 0:
                 print("Error(s) occurred during replay:")
                 sys.exit("\n".join(errors))
 

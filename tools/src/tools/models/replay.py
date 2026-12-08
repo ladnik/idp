@@ -134,11 +134,11 @@ def replay_all(
     print(f"{len(jobs_todo)}/{len(replay_jobs)} replays to run.")
 
     if len(jobs_todo) == 0:
-        return ([""], False)
+        return ([], False)
 
     if dry_run:
         print("\n".join(" ".join(job.cmd) for job in jobs_todo))
-        return ([""], False)
+        return ([], False)
 
     # run jobs in parallel as there may be a large number of them
     with ThreadPoolExecutor(num_threads) as thread_pool:

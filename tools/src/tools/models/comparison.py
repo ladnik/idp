@@ -24,6 +24,7 @@ from tools.plotting.plot import (
     column_vs_budget,
     plot_for_each_scenario,
     rank_of_chosen_bar_plot,
+    runtime_histogram,
     selection_ratio_heatmap,
 )
 
@@ -108,6 +109,12 @@ SCREF_EQUILIBRIUM_LSS = ScenarioReference(
     config.measurements_dir / "equilibrium-lss-cluster",
 )
 
+SCREF_EXPLODING_LIQUID_LSS = ScenarioReference(
+    "exploding-liquid-lss",
+    "Exploding Liquid (LSS)",
+    config.measurements_dir / "exploding-liquid-lss-cluster",
+)
+
 SCREF_HEATING_SPHERE_LSS = ScenarioReference(
     "heating-sphere-lss",
     "Heating Sphere (LSS)",
@@ -120,9 +127,14 @@ BASE_SCENARIOS = [
     SCREF_EXPLODING_LIQUID,
     SCREF_HEATING_SPHERE,
     SCREF_PARTICLE_MIXING,
+    SCREF_FALLING_DROP,
 ]
 
-LSS_SCENARIOS = [SCREF_EQUILIBRIUM_LSS, SCREF_HEATING_SPHERE_LSS]
+LSS_SCENARIOS = [
+    SCREF_EQUILIBRIUM_LSS,
+    SCREF_EXPLODING_LIQUID_LSS,
+    SCREF_HEATING_SPHERE_LSS,
+]
 
 ALL_SCENARIOS = BASE_SCENARIOS + LSS_SCENARIOS
 
@@ -166,6 +178,7 @@ p_cost_vs_stat_oracle = partial(
 p_rank_of_chosen = partial(rank_of_chosen_bar_plot)
 p_chosen_vs_phase = partial(chosen_value_vs_tuning_phase)
 p_heatmap_selection_ratio = partial(plot_for_each_scenario, selection_ratio_heatmap)
+p_runtime_histogram = partial(runtime_histogram)
 
 
 def construct_plots_dict(variants: list[Variant]) -> dict[str, PlotFn]:
@@ -206,6 +219,12 @@ ALL_COMPARISONS = {
         [VAR_SA_DEFAULT, VAR_RS],
         construct_plots_dict([VAR_SA_DEFAULT, VAR_RS]),
     ),
+    "sa-rs-rbt-comparison": Comparison(
+        "sa-rs-rbt-comparison",
+        BASE_SCENARIOS,
+        [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_RS, VAR_RS_RBT],
+        construct_plots_dict([VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_RS, VAR_RS_RBT]),
+    ),
     "sa-pt-comparison": Comparison(
         "sa-pt-comparison",
         BASE_SCENARIOS,
@@ -226,6 +245,12 @@ ALL_COMPARISONS = {
         [VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP],
         construct_plots_dict([VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP]),
     ),
+    "sa-rs-rbt-lss-comparison": Comparison(
+        "sa-rs-rbt-lss-comparison",
+        LSS_SCENARIOS,
+        [VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_RS, VAR_RS_RBT],
+        construct_plots_dict([VAR_SA_DEFAULT, VAR_SA_DEFAULT_RBT, VAR_RS, VAR_RS_RBT]),
+    ),
     "sa-pt-rbt-lss-comparison": Comparison(
         "sa-pt-rbt-lss-comparison",
         LSS_SCENARIOS,
@@ -239,5 +264,11 @@ ALL_COMPARISONS = {
         LSS_SCENARIOS,
         [VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP],
         construct_plots_dict([VAR_SA_DEFAULT, VAR_SA_HIGH_INITTEMP]),
+    ),
+    "search-space-histogram": Comparison(
+        "search-space-histogram",
+        ALL_SCENARIOS,
+        [VAR_FS],
+        {"runtime-histogram": runtime_histogram},
     ),
 }
