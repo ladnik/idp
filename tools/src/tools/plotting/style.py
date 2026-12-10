@@ -1,3 +1,4 @@
+import io
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -7,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.ticker import MaxNLocator
+from PIL import Image
 
 from tools.models.variant import (
     VAR_FS,
@@ -166,8 +168,15 @@ def layout(
             labelcolor=STYLING_COLORS["label"],
         )
 
-    fig.savefig(outfile, dpi=300)
+    buffer = io.BytesIO()
+    fig.savefig(buffer, dpi=300)
     plt.close(fig)
+
+    # restrict the colorspace to 256 colors to reduce file size
+    img = Image.open(buffer)
+    img.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(
+        outfile, format="PNG", optimize=True
+    )
 
 
 def draw_reference(ax, references: Mapping[str, float | pd.Series]) -> None:
