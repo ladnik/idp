@@ -123,6 +123,24 @@ SCREF_HEATING_SPHERE_LSS = ScenarioReference(
     config.measurements_dir / "heating-sphere-lss-cluster",
 )
 
+SCREF_DROPLETS_IN_GAS_LSS = ScenarioReference(
+    "droplets-in-gas-lss",
+    "Droplets in Gas (LSS)",
+    config.measurements_dir / "droplets-in-gas-lss-cluster",
+)
+
+SCREF_QUENCH_CONDENSATION_LSS = ScenarioReference(
+    "quench-condensation-lss",
+    "Quench Condensation (LSS)",
+    config.measurements_dir / "quench-condensation-lss-cluster",
+)
+
+SCREF_DENSE_LIQUID_LSS = ScenarioReference(
+    "dense-liquid-lss",
+    "Dense Liquid (LSS)",
+    config.measurements_dir / "dense-liquid-lss-cluster",
+)
+
 
 BASE_SCENARIOS = [
     SCREF_EQUILIBRIUM,
@@ -132,10 +150,19 @@ BASE_SCENARIOS = [
     SCREF_FALLING_DROP,
 ]
 
+CUSTOM_SCENARIOS = [
+    SCREF_DROPLETS_IN_GAS_LSS,
+    SCREF_QUENCH_CONDENSATION_LSS,
+    SCREF_DENSE_LIQUID_LSS,
+]
+
 LSS_SCENARIOS = [
     SCREF_EQUILIBRIUM_LSS,
     SCREF_EXPLODING_LIQUID_LSS,
     SCREF_HEATING_SPHERE_LSS,
+    SCREF_DROPLETS_IN_GAS_LSS,
+    SCREF_QUENCH_CONDENSATION_LSS,
+    SCREF_DENSE_LIQUID_LSS,
 ]
 
 ALL_SCENARIOS = BASE_SCENARIOS + LSS_SCENARIOS
