@@ -208,10 +208,10 @@ int main(int argc, char **argv) {
                                                                unsigned long phaseSeed) {
         autopas::TuningStrategyFactoryInfo info{.maxEvidence = static_cast<unsigned int>(budget),
                                                 .tuningStrategySeed = phaseSeed};
-        info.initialTemperature = initialTemperature;
-        info.endTemperature = endTemperature;
-        info.exclusionFactor = exclusionFactor;
-        info.levelChangeVariance = levelChangeVariance;
+        info.saInitialTemperature = initialTemperature;
+        info.saEndTemperature = endTemperature;
+        info.saExclusionFactor = exclusionFactor;
+        info.saLevelChangeVariance = levelChangeVariance;
         info.maxTuningPhasesWithoutTest = maxPhasesWithoutTest;
         info.relativeOptimumRange = relativeOptimumRange;
         info.extrapolationMethodOption = *autopas::ExtrapolationMethodOption::parseOptions(extrapolationMethod).begin();
