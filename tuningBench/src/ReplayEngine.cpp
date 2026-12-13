@@ -159,8 +159,6 @@ std::vector<PhaseResult> replayScenario(const StrategyFactory &makeStrategies, c
   for (auto &phase : scenario.phases) {
     if (!options.persistAcrossPhases) strategies = makeStrategies(scenario.searchSpace, seed + phase.phaseIndex);
 
-    if (strategies.empty()) throw std::runtime_error("Could not construct tuning strategies.");
-
     std::mt19937 rng(seed + phase.phaseIndex);
 
     auto previousChosenConfiguration =

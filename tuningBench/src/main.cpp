@@ -219,6 +219,8 @@ int main(int argc, char **argv) {
 
         std::vector<std::unique_ptr<autopas::TuningStrategyInterface>> strategies;
         for (const auto &strategy : chosenStrategies) {
+          if (strategy == autopas::TuningStrategyOption::fullSearch) continue;
+
           strategies.push_back(autopas::TuningStrategyFactory::generateTuningStrategy(
               searchSpace, strategy, info, autopas::InteractionTypeOption::pairwise));
         }
