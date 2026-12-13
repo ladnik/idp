@@ -211,6 +211,8 @@ def runtime_histogram(
             color="gray",
         )
 
+        ax.set_xscale("log")
+
     layout(
         scenarios,
         draw,
@@ -221,4 +223,128 @@ def runtime_histogram(
         sharex=False,
         sharey=False,
         legend_columns=4,
+    )
+
+
+def parameter_change_plot(
+    scenarios: list[Scenario],
+    outfile: Path,
+    metrics: dict[str, str],
+    sweep_range: dict[float, Variant],
+    parameter_label: str,
+    budgets: list[int],
+) -> None:
+    """Plots a set of given metrics across a sweep of a parameter value, each budget is plotted as a separate line."""
+
+    def draw(ax, metric: str, scenario: Scenario) -> None:
+        data = scenario.aggregated_phases
+        values = sorted(sweep_range)
+
+        for budget in budgets:
+            median, lower_quantile, upper_quantile = [], [], []
+            for value in values:
+                runs = data[
+                    (data.label == sweep_range[value].label) & (data.budget == budget)
+                ][metric]
+                median.append(runs.median())
+                lower_quantile.append(runs.quantile(0.25))
+                upper_quantile.append(runs.quantile(0.75))
+
+            (line,) = ax.plot(values, median, marker="o", label=f"Budget {budget}")
+            ax.fill_between(
+                values,
+                lower_quantile,
+                upper_quantile,
+                color=line.get_color(),
+                alpha=0.2,
+                linewidth=0,
+            )
+        ax.set_xscale("log")
+
+    layout(
+        list(metrics),
+        [partial(draw, scenario=scenario) for scenario in scenarios],
+        outfile,
+        title=lambda metric: metrics[metric],
+        xlabel=parameter_label,
+        ylabel=[scenario.scenario_reference.scenario_title for scenario in scenarios],
+        size=(6, 4),
+        sharey=False,
+        sharex=False,
+    )
+
+
+def ratio_box_plot(
+    scenarios: list[Scenario],
+    outfile: Path,
+    variants: list[Variant],
+    column: str,
+    ylabel: str,
+    xlabel: str,
+    reference: Variant,
+    budgets: list[int],
+) -> None:
+    """Box plot of cost ratio for variants vs. reference. Data from all given scenarios is combined."""
+    # reference is 1, exclude to save space on x axis
+    shown_variants = [v for v in variants if v != reference]
+
+    def compute_ratios(
+        scenarios: list[Scenario],
+        variant: Variant,
+        reference: Variant,
+        budget: int,
+        column: str,
+    ) -> np.ndarray:
+        out = []
+        for scenario in scenarios:
+            data = scenario.aggregated_phases
+            data = data[data.budget == budget]
+            var_data = data[data.label == variant.label].set_index("seed")[column]
+            ref_data = data[data.label == reference.label].set_index("seed")[column]
+            ratio = var_data / ref_data.reindex(var_data.index)
+
+            # compute geometric mean so that e.g. a variant 2x faster in one seed and 2x slower in another has mean 1
+            out.append(float(np.exp(np.log(ratio).mean())))
+        return np.array(out)
+
+    def draw(ax, budget: int) -> None:
+        ratios = [
+            compute_ratios(scenarios, v, reference, budget, column)
+            for v in shown_variants
+        ]
+        positions = np.arange(len(shown_variants))
+        ax.boxplot(
+            ratios,
+            positions=positions,
+            widths=0.6,
+            showfliers=False,
+            boxprops={"color": "black"},
+            medianprops={"color": "black"},
+            whiskerprops={"color": "black"},
+            capprops={"color": "black"},
+        )
+
+        # reference line
+        draw_reference(ax, {"Current": 1.0}, show_legend=False)
+
+        ax.set_xticks(
+            positions,
+            [
+                float(
+                    v.label.removeprefix("Simulated-Annealing (var=").removesuffix(")")
+                )
+                for v in shown_variants
+            ],
+            fontsize=12,
+        )
+
+    layout(
+        budgets,
+        draw,
+        outfile,
+        title=lambda budget: f"Budget {budget}",
+        xlabel=xlabel,
+        ylabel=ylabel,
+        size=(5.5, 5.5),
+        sharey=False,
     )

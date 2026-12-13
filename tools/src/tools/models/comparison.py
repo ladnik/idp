@@ -19,13 +19,16 @@ from tools.models.variant import (
     VAR_SA_DEFAULT_RBT,
     VAR_SA_HIGH_INITTEMP,
     VAR_SA_HIGH_INITTEMP_RBT,
+    VARS_SA_LEVEL_VARIANCE_SWEEP,
     Variant,
 )
 from tools.plotting.plot import (
     chosen_value_vs_tuning_phase,
     column_vs_budget,
+    parameter_change_plot,
     plot_for_each_scenario,
     rank_of_chosen_bar_plot,
+    ratio_box_plot,
     runtime_histogram,
     selection_ratio_heatmap,
 )
@@ -238,7 +241,7 @@ def construct_plots_dict(variants: list[Variant]) -> dict[str, PlotFn]:
 
 # ---------------------------------- COMPARISONS ----------------------------------
 
-ALL_COMPARISONS = {
+VARIANT_COMPARISONS = {
     "all-strategy-comparison": Comparison(
         "all-strategy-comparison",
         BASE_SCENARIOS,
@@ -331,6 +334,39 @@ ALL_COMPARISONS = {
             ]
         ),
     ),
+}
+
+PARAM_COMPARISONS = {
+    "sa-level-variance-lss-comparison": Comparison(
+        "sa-level-variance-lss-comparison",
+        LSS_SCENARIOS,
+        list(VARS_SA_LEVEL_VARIANCE_SWEEP.values()),
+        {
+            "level-variance": partial(
+                parameter_change_plot,
+                metrics={
+                    "costVsDynOracle": "Total Cost / Dynamic Oracle",
+                    "tuningVsDynOracle": "Tuning Cost / Dynamic Oracle",
+                    "meanSelectionRatio": "Mean Selection Ratio",
+                },
+                sweep_range=VARS_SA_LEVEL_VARIANCE_SWEEP,
+                parameter_label="Level Variance",
+                budgets=[5, 10, 20, 50],
+            ),
+            "level-variance-ratio": partial(
+                ratio_box_plot,
+                variants=list(VARS_SA_LEVEL_VARIANCE_SWEEP.values()),
+                column="costVsDynOracle",
+                ylabel="Cost vs. Current Implementation",
+                xlabel="Level Variance",
+                reference=VARS_SA_LEVEL_VARIANCE_SWEEP[0.75],
+                budgets=[5, 10, 20, 50],
+            ),
+        },
+    ),
+}
+
+OTHER_COMPARISONS = {
     "sa-param-lss-comparison": Comparison(
         "sa-param-lss-comparison",
         LSS_SCENARIOS,
@@ -344,3 +380,5 @@ ALL_COMPARISONS = {
         {"runtime-histogram": runtime_histogram},
     ),
 }
+
+ALL_COMPARISONS = VARIANT_COMPARISONS | PARAM_COMPARISONS | OTHER_COMPARISONS

@@ -2,7 +2,10 @@ import argparse
 import os
 import sys
 
-from tools.models.comparison import ALL_COMPARISONS
+from tools.models.comparison import (
+    ALL_COMPARISONS,
+    PARAM_COMPARISONS,
+)
 from tools.models.config import config
 from tools.models.replay import NoiseMode, ReplaySettings, replay_all
 
@@ -49,7 +52,8 @@ def main():
 
     settings = ReplaySettings(noise_mode=NoiseMode.REDUCED)
 
-    comparisons_to_run = ALL_COMPARISONS
+    # comparisons_to_run = ALL_COMPARISONS
+    comparisons_to_run = PARAM_COMPARISONS
     # comparisons_to_run = ["sa-pt-lss-comparison"]
 
     for comparison_label in comparisons_to_run:
@@ -57,7 +61,7 @@ def main():
         print(f"Working on comparison '{comparison.label}':")
 
         if args.replay:
-            (errors, ran_replays) = replay_all(
+            errors, ran_replays = replay_all(
                 comparison.replay_jobs(settings),
                 args.num_threads,
                 args.force_replay,
@@ -76,7 +80,9 @@ def main():
             print(f"{len(comparison.plots)} plots to draw.")
 
             for idx, (name, plot) in enumerate(comparison.plots.items()):
-                print(f"({idx}/{len(comparison.plots.items())}) Plotting '{name}'...")
+                print(
+                    f"({idx + 1}/{len(comparison.plots.items())}) Plotting '{name}'..."
+                )
                 plot(scenarios, comparison.output / f"{name}.png")
 
             if len(comparison.plots) > 0:

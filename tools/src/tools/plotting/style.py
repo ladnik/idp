@@ -47,7 +47,7 @@ mpl.rcParams.update(
 
 
 STYLING_COLORS = {
-    "label": "dimgray",
+    "label": "black",
     "grid": "lightgray",
     "facecolor": "white",  # color of background
 }
@@ -58,8 +58,8 @@ class DataSeriesStyle:
     color: object
     line_style: str = "-"
     marker: str = "o"
-    marker_size: int = 4
-    line_width: int = 2
+    marker_size: float = 4
+    line_width: float = 2
     hatching: str | None = None
 
 
@@ -81,9 +81,10 @@ SERIES_STYLES = {
 }
 
 REFERENCE_STYLES = {
-    "Dynamic Oracle": DataSeriesStyle("gray"),
-    "Static Oracle": DataSeriesStyle("gray", line_style="--"),
-    "Optimum": DataSeriesStyle("black", line_style=":"),
+    "Dynamic Oracle": DataSeriesStyle("gray", line_width=1.5),
+    "Static Oracle": DataSeriesStyle("gray", line_style="--", line_width=1.5),
+    "Optimum": DataSeriesStyle("black", line_style=":", line_width=1.5),
+    "Current": DataSeriesStyle("black", line_style="-", line_width=0.75),
 }
 
 
@@ -179,24 +180,30 @@ def layout(
     )
 
 
-def draw_reference(ax, references: Mapping[str, float | pd.Series]) -> None:
+def draw_reference(
+    ax, references: Mapping[str, float | pd.Series], show_legend: bool = True
+) -> None:
     for label, val in references.items():
         reference_style = REFERENCE_STYLES[label]
+        # matplotlib hides from legend if label starts with underscore
+        updated_label = label if show_legend else "_" + label
 
         if isinstance(val, pd.Series):
             ax.plot(
                 val.index,
                 val,
-                label=label,
+                label=updated_label,
                 color=reference_style.color,
                 ls=reference_style.line_style,
+                lw=reference_style.line_width,
             )
         else:
             ax.axhline(
                 val,
-                label=label,
+                label=updated_label,
                 color=reference_style.color,
                 ls=reference_style.line_style,
+                lw=reference_style.line_width,
             )
 
 

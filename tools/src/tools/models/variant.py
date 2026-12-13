@@ -144,6 +144,30 @@ VAR_SA_HIGH_INITTEMP = sa_variant_constructor(
 )
 VAR_SA_HIGH_INITTEMP_RBT = with_rbt_strategy(VAR_SA_HIGH_INITTEMP)
 
+VARS_SA_LEVEL_VARIANCE_SWEEP = {
+    variance: sa_variant_constructor(
+        f"Simulated-Annealing (Var {variance})",
+        (5, 10, 20, 50),
+        level_variance=variance,
+    )
+    for variance in (
+        0.05,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        10.0,
+        50.0,
+        80.0,
+        100.0,
+    )
+}
+
 VAR_FS = Variant(
     "Full-Search", ("random-Search",), budgets=(FULL_BUDGET,)
 )  # replaying RS at full search space budget should basically be full search TODO: verify?
