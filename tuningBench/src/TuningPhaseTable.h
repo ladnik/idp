@@ -82,6 +82,7 @@ struct PhaseResult {
   long simulationCost;
   long tuningOverheadNanoSeconds;
   std::vector<long> bestSoFarCurve;
+  size_t numContainerRebuilds;  // number of container rebuilds, initial build is not counted
 };
 
 }  // namespace autopas

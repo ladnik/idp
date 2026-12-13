@@ -30,13 +30,24 @@ long sampleValue(const SampleSet &samples, const ReplayOptions &options, std::mt
   // AutoPas default is minimum
   return *std::min_element(drawnSamples.begin(), drawnSamples.end()) + rebuild;
 }
+
+bool switchRequiresRebuild(const Configuration &a, const Configuration &b) {
+  return a.container != b.container or a.cellSizeFactor != b.cellSizeFactor or a.loadEstimator != b.loadEstimator;
+}
+
 }  // namespace
 
 PhaseResult replayPhase(Strategies &strategies, const TuningPhaseTable &phase,
                         const std::set<Configuration> &searchSpace, EvidenceCollection &evidenceCollection,
-                        const ReplayOptions &options, std::mt19937 &rng, unsigned long startIteration) {
-  PhaseResult phaseResult{
-      .phaseIndex = phase.phaseIndex, .evaluations = 0, .tuningIterations = 0, .searchSpaceSize = searchSpace.size()};
+                        const ReplayOptions &options, std::mt19937 &rng, unsigned long startIteration,
+                        const std::optional<Configuration> &previousChosenConfiguration) {
+  PhaseResult phaseResult{.phaseIndex = phase.phaseIndex,
+                          .evaluations = 0,
+                          .tuningIterations = 0,
+                          .searchSpaceSize = searchSpace.size(),
+                          .numContainerRebuilds = 0};
+
+  auto currentConfiguration = previousChosenConfiguration;
 
   // similar process as in the real AutoTuner.cpp
   std::vector<Configuration> configQueue;
@@ -80,10 +91,14 @@ PhaseResult replayPhase(Strategies &strategies, const TuningPhaseTable &phase,
 
     if (configQueue.empty()) break;  // strategy ended phase
 
-    Configuration configToTest = configQueue.back();
-    const SampleSet *configSamples = phase.samplesOf(configToTest);
+    Configuration configurationToTest = configQueue.back();
+    const SampleSet *configSamples = phase.samplesOf(configurationToTest);
 
     if (configSamples) {
+      if (currentConfiguration.has_value() && switchRequiresRebuild(currentConfiguration.value(), configurationToTest))
+        phaseResult.numContainerRebuilds++;
+      currentConfiguration = std::make_optional(configurationToTest);
+
       long value = sampleValue(*configSamples, options, rng);
 
       bool stoppedEarly =
@@ -95,11 +110,11 @@ PhaseResult replayPhase(Strategies &strategies, const TuningPhaseTable &phase,
                         .effectiveValue = value,
                         .rebuildValue = 0,
                         .traversalValue = value};
-      evidenceCollection.addEvidence(configToTest, evidence);
+      evidenceCollection.addEvidence(configurationToTest, evidence);
 
       before = std::chrono::steady_clock::now();
       for (const auto &strategy : strategies) {
-        strategy->addEvidence(configToTest, evidence);
+        strategy->addEvidence(configurationToTest, evidence);
       }
       phaseResult.tuningOverheadNanoSeconds +=
           std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - before).count();
@@ -127,6 +142,9 @@ PhaseResult replayPhase(Strategies &strategies, const TuningPhaseTable &phase,
   phaseResult.chosenValueRecorded = phase.valueOf(chosenConfiguration).value();
   phaseResult.optimalValue = phase.bestValue;
 
+  if (switchRequiresRebuild(currentConfiguration.value(), phaseResult.chosenConfiguration))
+    phaseResult.numContainerRebuilds++;
+
   return phaseResult;
 }
 
@@ -144,8 +162,12 @@ std::vector<PhaseResult> replayScenario(const StrategyFactory &makeStrategies, c
     if (strategies.empty()) throw std::runtime_error("Could not construct tuning strategies.");
 
     std::mt19937 rng(seed + phase.phaseIndex);
+
+    auto previousChosenConfiguration =
+        results.empty() ? std::nullopt : std::make_optional(results.back().chosenConfiguration);
+
     PhaseResult result = replayPhase(strategies, phase, scenario.searchSpace, evidenceCollection, options, rng,
-                                     phase.phaseIndex * options.tuningInterval);
+                                     phase.phaseIndex * options.tuningInterval, previousChosenConfiguration);
 
     // iterations remaining (computed with newly selected config)
     long iterationsRemaining =

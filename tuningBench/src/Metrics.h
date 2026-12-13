@@ -34,6 +34,8 @@ struct PhaseMetrics {
   long simulationCost;
   long totalCost;  // tuningCost + simulationCost
   long tuningOverheadNanoSeconds;
+
+  size_t numContainerRebuilds;
 };
 
 PhaseMetrics computeMetrics(const PhaseResult &result, const TuningPhaseTable &phase, const std::string &scenario,

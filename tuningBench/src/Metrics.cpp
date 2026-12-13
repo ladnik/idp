@@ -55,6 +55,8 @@ PhaseMetrics computeMetrics(const PhaseResult &result, const TuningPhaseTable &p
 
   metrics.tuningOverheadNanoSeconds = result.tuningOverheadNanoSeconds;
 
+  metrics.numContainerRebuilds = result.numContainerRebuilds;
+
   return metrics;
 }
 
@@ -109,8 +111,9 @@ void writeCsvMetadata(std::ostream &out) {
 
 void writeCsvHeader(std::ostream &out) {
   out << "scenario,tuningStrategy,seed,phaseIndex,evaluations,tuningIterations,searchSpaceSize,chosenValueObserved,"
-      << "chosenValueRecorded,optimalValue,selectionRatio,observationBias,rankOfChosen,evalsToWithin1Pct,"
-      << "evalsToWithin5Pct,evalsToWithin10Pct,tuningCost,simulationCost,totalCost,tuningOverheadNanoSeconds\n";
+         "chosenValueRecorded,optimalValue,selectionRatio,observationBias,rankOfChosen,evalsToWithin1Pct,"
+         "evalsToWithin5Pct,evalsToWithin10Pct,tuningCost,simulationCost,totalCost,tuningOverheadNanoSeconds,"
+         "numContainerRebuilds\n";
 }
 
 void writeCsvRow(std::ostream &out, const PhaseMetrics &metrics) {
@@ -120,7 +123,8 @@ void writeCsvRow(std::ostream &out, const PhaseMetrics &metrics) {
       << metrics.optimalValue << ',' << std::fixed << std::setprecision(6) << metrics.selectionRatio << ','
       << metrics.observationBias << ',' << metrics.rankOfChosen << ',' << metrics.evalsToWithin1Pct << ','
       << metrics.evalsToWithin5Pct << ',' << metrics.evalsToWithin10Pct << ',' << metrics.tuningCost << ','
-      << metrics.simulationCost << ',' << metrics.totalCost << ',' << metrics.tuningOverheadNanoSeconds << '\n';
+      << metrics.simulationCost << ',' << metrics.totalCost << ',' << metrics.tuningOverheadNanoSeconds << ','
+      << metrics.numContainerRebuilds << '\n';
 }
 
 }  // namespace autopas
