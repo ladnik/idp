@@ -210,6 +210,12 @@ p_cost_vs_dyn_oracle = partial(
     ylabel="Total Cost / Dynamic Oracle",
     references={"Dynamic Oracle": 1.0},
 )
+p_cost_vs_dyn_oracle_rebuild = partial(
+    column_vs_budget,
+    column="costVsDynOracleWithRebuilds",
+    ylabel="Total Cost / Dynamic Oracle (incl. Rebuilds)",
+    references={"Dynamic Oracle": 1.0},
+)
 p_cost_vs_stat_oracle = partial(
     column_vs_budget,
     column="costVsStatOracle",
@@ -226,6 +232,9 @@ def construct_plots_dict(variants: list[Variant]) -> dict[str, PlotFn]:
     return {
         "mean-selection-ratio": partial(p_mean_selection_ratio, variants=variants),
         "cost-vs-dyn-oracle": partial(p_cost_vs_dyn_oracle, variants=variants),
+        "cost-vs-dyn-oracle-rebuild": partial(
+            p_cost_vs_dyn_oracle_rebuild, variants=variants
+        ),
         "cost-vs-stat-oracle": partial(p_cost_vs_stat_oracle, variants=variants),
         "chosen-vs-phase-b10": partial(p_chosen_vs_phase, variants=variants, budget=10),
         "chosen-vs-phase-b20": partial(p_chosen_vs_phase, variants=variants, budget=20),
@@ -337,15 +346,16 @@ VARIANT_COMPARISONS = {
 }
 
 PARAM_COMPARISONS = {
-    "sa-level-variance-lss-comparison": Comparison(
-        "sa-level-variance-lss-comparison",
-        LSS_SCENARIOS,
+    "sa-level-variance-base-comparison": Comparison(
+        "sa-level-variance-comparison",
+        BASE_SCENARIOS,
         list(VARS_SA_LEVEL_VARIANCE_SWEEP.values()),
         {
             "level-variance": partial(
                 parameter_change_plot,
                 metrics={
                     "costVsDynOracle": "Total Cost / Dynamic Oracle",
+                    "costVsDynOracleWithRebuilds": "Total Cost / Dynamic Oracle (incl. Rebuilds)",
                     "tuningVsDynOracle": "Tuning Cost / Dynamic Oracle",
                     "meanSelectionRatio": "Mean Selection Ratio",
                 },
@@ -356,11 +366,45 @@ PARAM_COMPARISONS = {
             "level-variance-ratio": partial(
                 ratio_box_plot,
                 variants=list(VARS_SA_LEVEL_VARIANCE_SWEEP.values()),
-                column="costVsDynOracle",
+                column="costVsDynOracleWithRebuilds",
                 ylabel="Cost vs. Current Implementation",
                 xlabel="Level Variance",
                 reference=VARS_SA_LEVEL_VARIANCE_SWEEP[0.75],
                 budgets=[5, 10, 20, 50],
+                tick_label=lambda v: (
+                    f"{float(v.label.removeprefix('Simulated-Annealing (Var ').removesuffix(')'))}"
+                ),
+            ),
+        },
+    ),
+    "sa-level-variance-lss-comparison": Comparison(
+        "sa-level-variance-lss-comparison",
+        LSS_SCENARIOS,
+        list(VARS_SA_LEVEL_VARIANCE_SWEEP.values()),
+        {
+            "level-variance": partial(
+                parameter_change_plot,
+                metrics={
+                    "costVsDynOracle": "Total Cost / Dynamic Oracle",
+                    "costVsDynOracleWithRebuilds": "Total Cost / Dynamic Oracle (incl. Rebuilds)",
+                    "tuningVsDynOracle": "Tuning Cost / Dynamic Oracle",
+                    "meanSelectionRatio": "Mean Selection Ratio",
+                },
+                sweep_range=VARS_SA_LEVEL_VARIANCE_SWEEP,
+                parameter_label="Level Variance",
+                budgets=[5, 10, 20, 50],
+            ),
+            "level-variance-ratio": partial(
+                ratio_box_plot,
+                variants=list(VARS_SA_LEVEL_VARIANCE_SWEEP.values()),
+                column="costVsDynOracleWithRebuilds",
+                ylabel="Cost vs. Current Implementation",
+                xlabel="Level Variance",
+                reference=VARS_SA_LEVEL_VARIANCE_SWEEP[0.75],
+                budgets=[5, 10, 20, 50],
+                tick_label=lambda v: (
+                    f"{float(v.label.removeprefix('Simulated-Annealing (Var ').removesuffix(')'))}"
+                ),
             ),
         },
     ),

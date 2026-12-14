@@ -168,9 +168,7 @@ VARS_SA_LEVEL_VARIANCE_SWEEP = {
     )
 }
 
-VAR_FS = Variant(
-    "Full-Search", ("random-Search",), budgets=(FULL_BUDGET,)
-)  # replaying RS at full search space budget should basically be full search TODO: verify?
+VAR_FS = Variant("Full-Search", ("full-Search",), budgets=(FULL_BUDGET,))
 VAR_FS_RBT = with_rbt_strategy(VAR_FS)
 VAR_RS = Variant("Random-Search", ("random-Search",), budgets=BUDGETS)
 VAR_RS_RBT = with_rbt_strategy(VAR_RS)

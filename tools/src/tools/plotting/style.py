@@ -218,8 +218,9 @@ def line_plot(
 ) -> None:
     """Generates a line plot of the given columns on the given axis."""
 
-    for variant in variants:
-        series_style = SERIES_STYLES[variant]
+    for idx, variant in enumerate(variants):
+        # use matplotlib's CX color cycle reference as fallback colors
+        series_style = SERIES_STYLES.get(variant, DataSeriesStyle(f"C{idx}"))
         label = variant.label
 
         extract = data[data.label == label].groupby(column_x)[column_y]

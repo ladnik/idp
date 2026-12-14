@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from tools.models.config import config
-from tools.models.replay import ReplayInput
+from tools.models.replay import ReplayInput, gather_single_file
 from tools.models.variant import Variant
 
 
@@ -24,10 +24,77 @@ def static_oracle_cost(logfile: Path) -> float:
     return float("nan")
 
 
+def container_switch_cost(iteration_log: Path) -> float:
+    """Computes cost of a single container switch in multiples of a phases optimal iteration time"""
+
+    logdata = pd.read_csv(iteration_log, low_memory=False)
+    is_tuning_iteration = logdata["inTuningPhase"].astype(str).str.lower() == "true"
+
+    # number contiguous blocks of tuning and non-tuning iterations by shifting rows
+    # down by one and comparing whether is_tuning_iteration and previous is_tuning_iteration differ
+    logdata["phase"] = (is_tuning_iteration != is_tuning_iteration.shift()).cumsum()
+
+    # now remove all non-tuning iterations, all remaining iterations have id of
+    # their respective phase in column 'phase'
+    logdata = logdata[is_tuning_iteration]
+
+    config_columns = [
+        "Container",
+        "CellSizeFactor",
+        "Traversal",
+        "Load Estimator",
+        "Data Layout",
+        "Newton 3",
+        "VectorizationPattern",
+    ]
+    container_columns = ["Container", "CellSizeFactor", "Load Estimator"]
+
+    optimal_iteration_per_phase = (
+        logdata.groupby(["phase", *config_columns])["computeInteractionsTotal[ns]"]
+        .median()
+        .groupby("phase")
+        .min()
+    )
+    # note for every iteration the optimal value for that phase
+    unit_scaling = logdata["phase"].map(optimal_iteration_per_phase)
+
+    previous = logdata.groupby("phase")[config_columns].shift()
+    valid = previous["Container"].notna()
+    config_change = valid & (logdata[config_columns] != previous[config_columns]).any(
+        axis=1
+    )
+    container_change = valid & (
+        logdata[container_columns] != previous[container_columns]
+    ).any(axis=1)
+
+    tuning_normalized = logdata["tuning[ns]"] / unit_scaling
+    rebuild_normalized = logdata["rebuildNeighborLists[ns]"] / unit_scaling
+
+    return float(
+        tuning_normalized[container_change].median()
+        - tuning_normalized[valid & ~config_change].median()
+        + rebuild_normalized[container_change].median()
+        - rebuild_normalized[config_change & ~container_change].median()
+    )
+
+
 def aggregate_phases(
-    tuning_phases: pd.DataFrame, dynamic_oracle: float, static_oracle: float
+    tuning_phases: pd.DataFrame,
+    dynamic_oracle: float,
+    static_oracle: float,
+    switch_cost: float = float("nan"),
 ) -> pd.DataFrame:
     """Aggregates the data in the dataframe s.t. only one row per unique (label, budget, seed) remains."""
+
+    if "numContainerRebuilds" not in tuning_phases:
+        tuning_phases = tuning_phases.assign(numContainerRebuilds=float("nan"))
+
+    tuning_phases = tuning_phases.assign(
+        switchCost=tuning_phases.numContainerRebuilds
+        * switch_cost
+        * tuning_phases.optimalValue
+    )
+
     # mean = avg
     unique = tuning_phases.groupby(["label", "budget", "seed"]).agg(
         totalCost=("totalCost", "sum"),
@@ -45,6 +112,16 @@ def aggregate_phases(
     unique["costVsStatOracle"] = unique["totalCost"] / static_oracle
     unique["tuningVsDynOracle"] = unique.tuningCost / dynamic_oracle
     unique["simulationVsDynOracle"] = unique.simulationCost / dynamic_oracle
+
+    grouped_seed = tuning_phases.groupby(["label", "budget", "seed"])
+    unique["containerRebuildsPerPhase"] = grouped_seed["numContainerRebuilds"].mean()
+    unique["costVsDynOracleWithRebuilds"] = (
+        unique.totalCost
+        + grouped_seed["switchCost"].sum(
+            min_count=1  # if all values are NaN, set sum to NaN
+        )
+    ) / dynamic_oracle
+
     return unique.reset_index()
 
 
@@ -88,6 +165,12 @@ class ScenarioReference:
     @cached_property
     def relative_runtimes(self) -> pd.DataFrame:
         return compute_relative_runtimes(self.replay_input.tuning_log)
+
+    @cached_property
+    def switch_cost(self) -> float:
+        return container_switch_cost(
+            gather_single_file(self.measurements_dir, "*iterationPerformance*.csv")
+        )
 
 
 @dataclass(frozen=True)
@@ -146,11 +229,17 @@ class Scenario:
         some_logfile = next(iter(resultfile_map.values())).with_suffix(".log")
         static_oracle = static_oracle_cost(some_logfile)
 
+        switch_cost = (
+            scenario_reference.switch_cost
+            if "numContainerRebuilds" in tuning_phases
+            else float("nan")
+        )
+
         return cls(
             scenario_reference=scenario_reference,
             tuning_phases=tuning_phases,
             aggregated_phases=aggregate_phases(
-                tuning_phases, dynamic_oracle, static_oracle
+                tuning_phases, dynamic_oracle, static_oracle, switch_cost
             ),
             dynamic_oracle=dynamic_oracle,
             static_oracle=static_oracle,
