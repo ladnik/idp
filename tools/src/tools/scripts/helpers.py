@@ -84,14 +84,14 @@ def per_budget(per_scenario_series: pd.Series) -> pd.DataFrame | pd.Series:
 
 
 def count_improvement(per_scenario_series: pd.Series, threshold: float = 0.01):
-    def better_lambda(x):
-        (x < (1 - threshold)).sum()
+    def n_better(x):
+        return (x < (1 - threshold)).sum()
 
-    def worse_lambda(x):
-        (x > (1 + threshold)).sum()
+    def n_worse(x):
+        return (x > (1 + threshold)).sum()
 
     return per_scenario_series.groupby(level=["label"]).agg(
-        better=better_lambda, worse=worse_lambda, worst=max
+        better=n_better, worse=n_worse, worst=max
     )
 
 
