@@ -16,6 +16,8 @@ class Variant:
     strategies: tuple[str, ...]
     args: tuple[str, ...] = ()
     budgets: tuple[int, ...] = (0,)
+    # optional environment variables to prepend for cmd generation
+    env: tuple[str, ...] = ()
 
     def resolve_budget(self, budget: int, search_space: int) -> int:
         if budget not in self.budgets:
@@ -37,6 +39,7 @@ class Variant:
         budget = self.resolve_budget(budget, replay_input.search_space_size)
 
         cmd = [
+            *(["env", *self.env] if self.env else []),
             str(config.tuningbench_bin),
             "--strategy",
             ",".join(self.strategies),
@@ -166,6 +169,26 @@ VARS_SA_LEVEL_VARIANCE_SWEEP = {
         80.0,
         100.0,
     )
+}
+
+LEVEL_MAPS = (
+    "current",
+    "csf3",
+    "vec1",
+    "newton2",
+    "combvec1newton2",
+    "trav1lay2",
+    "combtrav1lay2newton2",
+)
+
+VARS_SA_LEVEL_MAPPING_CHANGES = {
+    level_map: replace(
+        sa_variant_constructor(
+            f"Simulated-Annealing (Mapping {level_map})", (5, 10, 20, 50, 100)
+        ),
+        env=(f"SA_LEVEL_MAP={level_map}",),
+    )
+    for level_map in LEVEL_MAPS
 }
 
 VAR_FS = Variant("Full-Search", ("full-Search",), budgets=(FULL_BUDGET,))

@@ -19,6 +19,7 @@ from tools.models.variant import (
     VAR_SA_DEFAULT_RBT,
     VAR_SA_HIGH_INITTEMP,
     VAR_SA_HIGH_INITTEMP_RBT,
+    VARS_SA_LEVEL_MAPPING_CHANGES,
     VARS_SA_LEVEL_VARIANCE_SWEEP,
     Variant,
 )
@@ -403,8 +404,50 @@ PARAM_COMPARISONS = {
                 reference=VARS_SA_LEVEL_VARIANCE_SWEEP[0.75],
                 budgets=[5, 10, 20, 50],
                 tick_label=lambda v: (
-                    f"{float(v.label.removeprefix('Simulated-Annealing (Var ').removesuffix(')'))}"
+                    f"{v.label.removeprefix('Simulated-Annealing (Var ').removesuffix(')')}"
                 ),
+            ),
+        },
+    ),
+    "sa-level-mapping-comparison": Comparison(
+        "sa-level-mapping-comparison",
+        LSS_SCENARIOS,
+        list(VARS_SA_LEVEL_MAPPING_CHANGES.values()),
+        {
+            "mean-selection-ratio": partial(
+                p_mean_selection_ratio,
+                variants=list(VARS_SA_LEVEL_MAPPING_CHANGES.values()),
+            ),
+            "cost-vs-dyn-oracle": partial(
+                p_cost_vs_dyn_oracle,
+                variants=list(VARS_SA_LEVEL_MAPPING_CHANGES.values()),
+            ),
+            "cost-vs-dyn-oracle-rebuild": partial(
+                p_cost_vs_dyn_oracle_rebuild,
+                variants=list(VARS_SA_LEVEL_MAPPING_CHANGES.values()),
+            ),
+            "cost-vs-stat-oracle": partial(
+                p_cost_vs_stat_oracle,
+                variants=list(VARS_SA_LEVEL_MAPPING_CHANGES.values()),
+            ),
+            "level-mapping-ratio": partial(
+                ratio_box_plot,
+                variants=list(VARS_SA_LEVEL_MAPPING_CHANGES.values()),
+                column="costVsDynOracleWithRebuilds",
+                ylabel="Cost vs. Current Implementation",
+                xlabel="Level Mapping",
+                reference=VARS_SA_LEVEL_MAPPING_CHANGES["current"],
+                budgets=[5, 10, 20, 50, 100],
+                tick_label=lambda v: (
+                    f"{v.label.removeprefix('Simulated-Annealing (Mapping ').removesuffix(')')}"
+                ),
+                labels_slanted=True,
+            ),
+            "level-mapping-rebuilds": partial(
+                column_vs_budget,
+                column="containerRebuildsPerPhase",
+                ylabel="Container Rebuilds per Phase",
+                variants=list(VARS_SA_LEVEL_MAPPING_CHANGES.values()),
             ),
         },
     ),

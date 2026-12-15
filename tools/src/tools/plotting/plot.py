@@ -284,6 +284,7 @@ def ratio_box_plot(
     reference: Variant,
     budgets: list[int],
     tick_label: Callable[[Variant], str] = lambda variant: variant.label,
+    labels_slanted: bool = False,
 ) -> None:
     """Box plot of cost ratio for variants vs. reference. Data from all given scenarios is combined."""
     # reference is 1, exclude to save space on x axis
@@ -330,8 +331,10 @@ def ratio_box_plot(
 
         ax.set_xticks(
             positions,
-            [float(tick_label(v)) for v in shown_variants],
+            [tick_label(v) for v in shown_variants],
             fontsize=12,
+            rotation=45 if labels_slanted else 0,
+            ha="right" if labels_slanted else "center",
         )
 
     layout(
