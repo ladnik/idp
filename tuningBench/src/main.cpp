@@ -16,6 +16,7 @@ void usage() {
       << "Usage: tuningBench [options] <tuningLog.txt> [tuningLog.txt ...]\n"
       << "  --dump                          print parsed tuning phases and exit\n"
       << "  --strategy <name,...>           tuning strategy to replay (default: random-search)\n"
+      << "  --persist-across-phases         persist tuning strategy object across phases (default: false)\n"
       << "  --seed <val>                    seed for stochastic strategies (default: 1234)\n"
       << "  --tuning-interval <val>         iterations between tuning phases (default: 100)\n"
       << "  --tuning-samples <val>          samples per configuration (default: 3)\n"
@@ -32,7 +33,10 @@ void usage() {
       << "  --pt-max-phases-wo-test <val>   predictive tuning: max phases without test (default: 5)\n"
       << "  --pt-relative-opt-range <val>   predictive tuning: relative optimum range (default: 1.2)\n"
       << "  --pt-extrapolation <val>        predictive tuning: extrapolation method (default: \"linear-regression\")\n"
-      << "  --rbt-rule-file <path>          rule based tuning: tuning file (default: \"tuningRules.rule\")\n";
+      << "  --rbt-rule-file <path>          rule based tuning: tuning file (default: \"tuningRules.rule\")\n"
+      << "  --ga-num-elites <val>           genetic algorithm: size of elite population (default: 5)\n"
+      << "  --ga-immigrants-per-phase <val> genetic algorithm: number of immigrants in each tuning phase (default: 1)\n"
+      << "  --ga-crossover-prob <val>       genetic algorithm: crossover probability (default: 0.5)\n";
   std::exit(1);
 }
 
@@ -108,12 +112,19 @@ int main(int argc, char **argv) {
   // Rule-Based Tuning specific parameters to pass on
   std::string ruleFileName{"tuningRules.rule"};
 
+  // Genetic Algorithm specific parameters to pass on
+  size_t numElites = 5;
+  size_t immigrantsPerPhase = 1;
+  double crossoverProbability = 0.5;
+
   for (int i = 1; i < argc; ++i) {
     const std::string arg{argv[i]};
     if (arg == "--dump") {
       dumpMode = true;
     } else if (arg == "--strategy") {
       strategyName = nextArg(argc, argv, i);
+    } else if (arg == "--persist-across-phases") {
+      options.persistAcrossPhases = true;
     } else if (arg == "--seed") {
       seed = std::stoul(nextArg(argc, argv, i));
     } else if (arg == "--tuning-interval") {
@@ -156,6 +167,12 @@ int main(int argc, char **argv) {
       extrapolationMethod = nextArg(argc, argv, i);
     } else if (arg == "--rbt-rule-file") {
       ruleFileName = nextArg(argc, argv, i);
+    } else if (arg == "--ga-num-elites") {
+      numElites = std::stoul(nextArg(argc, argv, i));
+    } else if (arg == "--ga-immigrants-per-phase") {
+      immigrantsPerPhase = std::stoul(nextArg(argc, argv, i));
+    } else if (arg == "--ga-crossover-prob") {
+      crossoverProbability = std::stod(nextArg(argc, argv, i));
     } else if (arg.rfind("--", 0) == 0) {
       std::cerr << "Unknown option: " << arg << '\n';
       usage();
@@ -201,31 +218,34 @@ int main(int argc, char **argv) {
       size_t fullSearchBudget = scenario.searchSpace.size();
       size_t budget = maxEvidence > 0 ? maxEvidence : fullSearchBudget;
 
-      autopas::StrategyFactory makeStrategies = [chosenStrategies, budget, initialTemperature, endTemperature,
-                                                 exclusionFactor, levelChangeVariance, maxPhasesWithoutTest,
-                                                 relativeOptimumRange, extrapolationMethod,
-                                                 ruleFileName](const std::set<autopas::Configuration> &searchSpace,
-                                                               unsigned long phaseSeed) {
-        autopas::TuningStrategyFactoryInfo info{.maxEvidence = static_cast<unsigned int>(budget),
-                                                .tuningStrategySeed = phaseSeed};
-        info.saInitialTemperature = initialTemperature;
-        info.saEndTemperature = endTemperature;
-        info.saExclusionFactor = exclusionFactor;
-        info.saLevelChangeVariance = levelChangeVariance;
-        info.maxTuningPhasesWithoutTest = maxPhasesWithoutTest;
-        info.relativeOptimumRange = relativeOptimumRange;
-        info.extrapolationMethodOption = *autopas::ExtrapolationMethodOption::parseOptions(extrapolationMethod).begin();
-        info.ruleFileName = ruleFileName;
+      autopas::StrategyFactory makeStrategies =
+          [chosenStrategies, budget, initialTemperature, endTemperature, exclusionFactor, levelChangeVariance,
+           maxPhasesWithoutTest, relativeOptimumRange, extrapolationMethod, ruleFileName, numElites, immigrantsPerPhase,
+           crossoverProbability](const std::set<autopas::Configuration> &searchSpace, unsigned long phaseSeed) {
+            autopas::TuningStrategyFactoryInfo info{.maxEvidence = static_cast<unsigned int>(budget),
+                                                    .tuningStrategySeed = phaseSeed};
+            info.saInitialTemperature = initialTemperature;
+            info.saEndTemperature = endTemperature;
+            info.saExclusionFactor = exclusionFactor;
+            info.saLevelChangeVariance = levelChangeVariance;
+            info.maxTuningPhasesWithoutTest = maxPhasesWithoutTest;
+            info.relativeOptimumRange = relativeOptimumRange;
+            info.extrapolationMethodOption =
+                *autopas::ExtrapolationMethodOption::parseOptions(extrapolationMethod).begin();
+            info.ruleFileName = ruleFileName;
+            info.gaNumElites = numElites;
+            info.gaImmigrantsPerPhase = immigrantsPerPhase;
+            info.gaCrossoverProbability = crossoverProbability;
 
-        std::vector<std::unique_ptr<autopas::TuningStrategyInterface>> strategies;
-        for (const auto &strategy : chosenStrategies) {
-          if (strategy == autopas::TuningStrategyOption::fullSearch) continue;
+            std::vector<std::unique_ptr<autopas::TuningStrategyInterface>> strategies;
+            for (const auto &strategy : chosenStrategies) {
+              if (strategy == autopas::TuningStrategyOption::fullSearch) continue;
 
-          strategies.push_back(autopas::TuningStrategyFactory::generateTuningStrategy(
-              searchSpace, strategy, info, autopas::InteractionTypeOption::pairwise));
-        }
-        return strategies;
-      };
+              strategies.push_back(autopas::TuningStrategyFactory::generateTuningStrategy(
+                  searchSpace, strategy, info, autopas::InteractionTypeOption::pairwise));
+            }
+            return strategies;
+          };
 
       // repeat replay for each seed
       for (size_t s = 0; s < numSeeds; ++s) {

@@ -156,11 +156,17 @@ std::vector<PhaseResult> replayScenario(const StrategyFactory &makeStrategies, c
   std::vector<PhaseResult> results;
   EvidenceCollection evidenceCollection;
 
+  // derive phase and noise seeds from main seed by rng, to decouple different runs with nearby seed values
+  std::mt19937 seedGenerator(seed);
+
   for (auto &phase : scenario.phases) {
-    if (!options.persistAcrossPhases) strategies = makeStrategies(scenario.searchSpace, seed + phase.phaseIndex);
+    const auto phaseSeed = seedGenerator();
+    const auto noiseSeed = seedGenerator();
 
-    std::mt19937 rng(seed + phase.phaseIndex);
+    // seed 0 for strategy instantiation would lead to std::random_device being used
+    if (!options.persistAcrossPhases) strategies = makeStrategies(scenario.searchSpace, phaseSeed == 0 ? 1 : phaseSeed);
 
+    std::mt19937 rng(noiseSeed);
     auto previousChosenConfiguration =
         results.empty() ? std::nullopt : std::make_optional(results.back().chosenConfiguration);
 
